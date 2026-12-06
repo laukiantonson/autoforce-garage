@@ -123,4 +123,27 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 @keyframes ping{75%,100%{transform:scale(1.35);opacity:0}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes shimmer{0%{background:#fff7d6}100%{background:transparent}}
+/* navbar Home dropdown */
+.navmenu{position:relative;margin-left:auto}
+.navmenu + .tabs{margin-left:0}
+.navbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px 8px 12px;font-weight:600;font-size:14px;color:var(--ink);height:44px;transition:.2s}
+.navbtn:hover,.navmenu.open .navbtn,.navbtn.on{border-color:var(--ink);box-shadow:0 6px 18px -10px #11182766}
+.navbtn.on{background:var(--ink);color:#fff}
+.navbtn .dot{width:8px;height:8px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px #1f4fff22}
+.navbtn .chev{width:14px;height:14px;transition:transform .2s}
+.navmenu.open .chev{transform:rotate(180deg)}
+.navpanel{position:absolute;right:0;top:calc(100% + 10px);width:340px;max-width:calc(100vw - 24px);background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px -24px #11182755,0 2px 6px #1118270d;padding:8px;opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top right;pointer-events:none;transition:opacity .18s,transform .18s;z-index:40;max-height:calc(100vh - 90px);overflow:auto}
+.navmenu.open .navpanel{opacity:1;transform:none;pointer-events:auto}
+.navpanel .grp{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 12px 4px}
+.navpanel a{display:flex;gap:12px;align-items:flex-start;padding:9px 12px;border-radius:12px;text-decoration:none;color:var(--ink)}
+.navpanel a:hover,.navpanel a:focus-visible{background:#f3f1ea;outline:none}
+.navpanel a .ic{flex:none;width:30px;height:30px;border-radius:9px;background:#f3f1ea;display:grid;place-items:center;font-size:15px}
+.navpanel a:hover .ic{background:var(--ink);color:#fff}
+.navpanel a b{display:block;font-size:14px;font-weight:600}
+.navpanel a span.d{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.navpanel .sec{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:0 4px 4px}
+.navpanel .sec a{padding:7px 8px;font-size:13.5px;font-weight:500;color:var(--ink-2)}
+.navpanel hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.tourlink{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-weight:600;font-size:14px;text-decoration:none}
+@media(max-width:700px){header.top .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:10px;gap:10px}.tabs{order:3;width:100%;margin-left:0;overflow-x:auto;scrollbar-width:none}.tabs button{flex:1;white-space:nowrap;padding:8px 8px;font-size:13px}.navbtn{height:40px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

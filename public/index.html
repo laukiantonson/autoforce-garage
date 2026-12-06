@@ -16,6 +16,26 @@
 <body>
 <header class="top"><div class="wrap">
   <div class="logo"><div class="mark">A</div>AutoForce Garage</div>
+  <div class="navmenu">
+    <button class="navbtn" aria-haspopup="true" aria-expanded="false"><span class="dot"></span>Home<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="navpanel" role="menu">
+      <a href="/about" role="menuitem"><span class="ic">⌂</span><span><b>Home · the full tour</b><span class="d">Scroll through what it is, why and how it works</span></span></a>
+      <div class="sec">
+        <a href="/about#what">What it is</a><a href="/about#why">Why it matters</a>
+        <a href="/about#use">How to use it</a><a href="/about#how">How it works</a>
+        <a href="/about#does">What it does</a><a href="/about#guard">Guardrails</a>
+      </div>
+      <hr />
+      <div class="grp">Try it</div>
+      <a href="/" data-view="bay" role="menuitem"><span class="ic">🎙</span><span><b>Service bay</b><span class="d">The mechanic speaks, the job card fills</span></span></a>
+      <a href="/?view=customer" data-view="customer" role="menuitem"><span class="ic">📱</span><span><b>Customer view</b><span class="d">Her phone, her language, her recorded yes</span></span></a>
+      <a href="/?view=manager" data-view="manager" role="menuitem"><span class="ic">📋</span><span><b>Manager view</b><span class="d">Approvals, stock across branches, action log</span></span></a>
+      <hr />
+      <div class="grp">More</div>
+      <a href="/demo.mp4" target="_blank" rel="noopener" role="menuitem"><span class="ic">▶</span><span><b>Demo video</b><span class="d">The whole flow in about two minutes</span></span></a>
+      <a href="https://github.com/laukiantonson/autoforce-garage" target="_blank" rel="noopener" role="menuitem"><span class="ic">⌘</span><span><b>Source code</b><span class="d">Open source on GitHub, zero dependencies</span></span></a>
+    </div>
+  </div>
   <nav class="tabs" id="tabs">
     <button data-view="bay" class="on">Service bay</button>
     <button data-view="customer">Customer</button>
@@ -31,6 +51,7 @@
       <h1>Speak the job. <em>The card writes itself.</em></h1>
       <p>A mechanic under the vehicle, hands in grease, just talks in Hinglish. Gemini hears it, the job card, stock check and estimate build themselves, and anything above the customer's limit goes to her in her own language for a recorded yes.</p>
       <div class="chips"><span class="chip"><b>Gemini</b> audio + vision</span><span class="chip"><b>Hinglish</b> · Marathi · 6 more</span><span class="chip"><b>Fixed-code</b> pricing &amp; approvals</span><span class="chip"><b>2 humans</b> in the loop</span><span class="chip"><b>Every step</b> on the record</span></div>
+      <a class="tourlink" href="/about">New here? Take the one minute tour →</a>
     </div>
     <div class="jobstrip" id="jobstrip"></div>
     <div class="grid">
@@ -134,5 +155,6 @@
 </main>
 <footer><div class="wrap">AutoForce Garage · prototype for Build with Google Gemini · demo data only, no real customers or payments.</div></footer>
 <script type="module" src="/main.js"></script>
+<script src="/nav.js" defer></script>
 </body>
 </html>
