@@ -241,7 +241,9 @@ $('#ask').addEventListener('keydown', (e) => e.key === 'Enter' && ask($('#ask').
 $('#askEx').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { $('#ask').value = b.textContent; ask(b.textContent); } });
 $('#reset').addEventListener('click', async () => { if (!confirm('Clear all demo jobs?')) return; await api('/api/demo/reset', {}); current = null; $('#feed').innerHTML = ''; lastSig = ''; await refresh(); });
 
-const startView = (location.hash || '').slice(1);
+const startQuery = new URLSearchParams(location.search);
+const startView = (location.hash || '').slice(1) || startQuery.get('view') || '';
 if (['customer', 'manager', 'about'].includes(startView)) document.querySelector(`#tabs button[data-view="${startView}"]`).click();
 refresh();
 setInterval(refresh, 3000);
+if (startQuery.get('focus')) setTimeout(() => document.getElementById(startQuery.get('focus'))?.scrollIntoView({ block: 'start' }), 1200);
