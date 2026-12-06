@@ -49,7 +49,6 @@ const CARD_SCHEMA = {
     vehicle_model: { type: 'STRING' },
     odometer_km: { type: 'NUMBER' },
     customer_name: { type: 'STRING' },
-    customer_language: { type: 'STRING', enum: Object.keys(LANGUAGES) },
     lines: {
       type: 'ARRAY',
       description: 'The COMPLETE list of work items after applying this utterance (including earlier items that still apply)',

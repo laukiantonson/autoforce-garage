@@ -114,6 +114,7 @@ export async function handle(req, env, store) {
       if (action === 'voice' && !audio) return err('No audio');
       if (action === 'text' && !String(b.text || '').trim()) return err('Say something');
       const card = await ai.extractCard(env, { audio, text: action === 'text' ? b.text : '', current: cardView(job) });
+      delete card.customer_language; // the customer's language is set by the advisor, never inferred from the mechanic's speech
       job.heard.unshift({ at: new Date().toISOString(), text: String(card.heard || b.text || '').slice(0, 400), via: action });
       job.heard.length = Math.min(job.heard.length, 20);
       core.addLog(state, job.id, 'mechanic', action === 'voice' ? 'spoke' : 'typed', '"' + String(card.heard || b.text || '').slice(0, 160) + '"');

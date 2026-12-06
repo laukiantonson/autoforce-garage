@@ -40,7 +40,7 @@ export default {
       const headers = new Headers(req.headers);
       return stub.fetch(new Request(req, { headers }));
     }
-    if (url.pathname.startsWith('/c/')) return env.ASSETS.fetch(new Request(new URL('/customer.html', url), req));
+    if (url.pathname.startsWith('/c/')) return env.ASSETS.fetch(new Request(new URL('/customer', url), req));
     return env.ASSETS.fetch(req);
   },
 };
