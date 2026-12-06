@@ -31,6 +31,8 @@ async function refresh() {
     const d = await api('/api/jobs');
     lastData = d; jobs = d.jobs;
     if (current) current = jobs.find((j) => j.id === current.id) || null;
+    const qJob = new URLSearchParams(location.search).get('job');
+    if (!current && qJob) current = jobs.find((j) => j.id === qJob) || null;
     if (!current && jobs.length) current = jobs.find((j) => !['completed', 'rejected'].includes(j.status)) || jobs[0];
     for (const j of jobs) {
       if (prevStatus[j.id] && prevStatus[j.id] !== j.status && j.id === current?.id) {
