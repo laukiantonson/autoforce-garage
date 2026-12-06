@@ -146,4 +146,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 .navpanel hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
 .tourlink{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-weight:600;font-size:14px;text-decoration:none}
 @media(max-width:700px){header.top .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:10px;gap:10px}.tabs{order:3;width:100%;margin-left:0;overflow-x:auto;scrollbar-width:none}.tabs button{flex:1;white-space:nowrap;padding:8px 8px;font-size:13px}.navbtn{height:40px}}
+/* 390 overflow fix (QA) */
+.grid>*{min-width:0}
+.row .input,.cust .input{min-width:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
