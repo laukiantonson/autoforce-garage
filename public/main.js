@@ -239,5 +239,7 @@ $('#ask').addEventListener('keydown', (e) => e.key === 'Enter' && ask($('#ask').
 $('#askEx').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { $('#ask').value = b.textContent; ask(b.textContent); } });
 $('#reset').addEventListener('click', async () => { if (!confirm('Clear all demo jobs?')) return; await api('/api/demo/reset', {}); current = null; $('#feed').innerHTML = ''; lastSig = ''; await refresh(); });
 
+const startView = (location.hash || '').slice(1);
+if (['customer', 'manager', 'about'].includes(startView)) document.querySelector(`#tabs button[data-view="${startView}"]`).click();
 refresh();
 setInterval(refresh, 3000);
