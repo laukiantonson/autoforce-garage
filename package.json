@@ -1,0 +1,13 @@
+{
+  "name": "autoforce-garage",
+  "version": "1.0.0",
+  "description": "Hands-free voice agent for Indian vehicle workshops, built on Gemini.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/core.test.js"
+  },
+  "license": "MIT"
+}

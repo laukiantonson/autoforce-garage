@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#FAFAF7" />
+<title>Your vehicle estimate · AutoForce Garage</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/app.css" />
+<style>
+body{font-family:var(--sans),'Noto Sans Devanagari',sans-serif}
+.c-wrap{max-width:440px;margin:0 auto;padding:18px 16px 40px}
+.c-head{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:14px}
+.big-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.big-btns .btn{justify-content:center;padding:16px;font-size:16px;border-radius:14px}
+.vn{display:flex;align-items:center;gap:12px;background:#f3f1ea;border-radius:16px;padding:12px;margin:12px 0}
+.vn button{width:46px;height:46px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:18px;flex:none}
+.vn .bars{flex:1;height:28px;background:repeating-linear-gradient(90deg,#11182733 0 3px,transparent 3px 6px);border-radius:6px;mask:linear-gradient(90deg,#000,#0008)}
+.script{font-size:17px;line-height:1.65;margin:6px 0}
+.en{color:var(--muted);font-size:13px}
+.mic.small{width:84px;height:84px;margin:10px auto 2px}.mic.small svg{width:30px;height:30px}
+</style>
+</head>
+<body>
+<div class="c-wrap" id="app"><div class="empty-state"><div class="big">Loading…</div></div></div>
+<script type="module">
+import { Recorder, pcmToWavUrl, speakLocal } from '/audio.js';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const rs = (p) => 'Rs ' + (Math.round(p) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const id = (location.pathname.match(/JC\d+/) || [])[0];
+const L = {
+  mr: { yes: 'हो, मंजूर', no: 'नको', speak: 'बोलून उत्तर द्या', title: 'तुमच्या गाडीचा अंदाज' },
+  hi: { yes: 'हाँ, मंज़ूर', no: 'नहीं', speak: 'बोलकर जवाब दें', title: 'आपकी गाड़ी का एस्टीमेट' },
+};
+let job = null, sig = '', recording = false, busy = false;
+const rec = new Recorder(null);
+
+async function api(path, data) {
+  const res = await fetch(path, data === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(out.error || 'Request failed');
+  return out;
+}
+async function load() {
+  if (!id) { $('#app').innerHTML = '<div class="empty-state"><div class="big">Link not valid</div></div>'; return; }
+  try { job = (await api('/api/jobs/' + id)).job; render(); } catch (e) { $('#app').innerHTML = `<div class="empty-state"><div class="big">Not found</div>${esc(e.message)}</div>`; }
+}
+function render() {
+  const s = JSON.stringify([job.revision, job.status, job.customer_message && job.customer_message.revision, job.customer_decision]);
+  if (s === sig) return; sig = s;
+  const t = L[job.customer.lang] || { yes: 'Yes, approve', no: 'No', speak: 'Reply by voice', title: 'Your vehicle estimate' };
+  const cd = job.customer_decision && job.customer_decision.revision === job.revision ? job.customer_decision : null;
+  const stamp = cd ? (cd.decision === 'approve' ? '<div class="stamp ok" style="top:18px">APPROVED</div>' : '<div class="stamp bad" style="top:18px">DECLINED</div>') : '';
+  $('#app').innerHTML = `
+  <div class="c-head"><div class="logo"><div class="mark">A</div></div>AutoForce Garage · Kothrud</div>
+  <div class="card jobcard">${stamp}
+    <span class="label">${esc(t.title)} · ${job.id}</span>
+    <div style="margin:10px 0"><span class="plate">${esc(job.vehicle.number || '—')}</span> <span style="color:var(--muted);font-size:14px">${esc(job.vehicle.model || '')}</span></div>
+    ${job.customer_message ? `<div class="vn"><button id="play">▶</button><div class="bars"></div></div><div class="script">${esc(job.customer_message.script)}</div><div class="en">${esc(job.customer_message.english)}</div>` : ''}
+    <table class="lines"><tbody>${job.lines.map((l) => `<tr><td>${esc(l.name)}${l.eta ? '<br><span class="stock moved">' + esc(l.eta) + '</span>' : ''}</td><td class="num">${rs(l.line_paise)}</td></tr>`).join('')}</tbody></table>
+    <div class="totals"><div class="grand"><span>Total</span><b>${rs(job.estimate.total)}</b></div><div style="color:var(--muted);font-size:13px"><span>You had approved up to</span><span>${rs(job.customer.limit_paise)}</span></div></div>
+    ${job.status === 'awaiting_customer' ? `
+      <div class="big-btns"><button class="btn ok" id="yes">${esc(t.yes)}</button><button class="btn bad" id="no">${esc(t.no)}</button></div>
+      <div style="text-align:center;margin-top:16px"><span class="label">${esc(t.speak)}</span><button class="mic small" id="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><div class="mic-hint" id="hint"></div></div>`
+    : `<div style="margin-top:14px;font-size:14px;color:var(--ink-2)">${cd ? (cd.decision === 'approve' ? 'Thank you. Your approval is recorded and work has started.' : 'Recorded. The workshop will not do the extra work.') + (cd.transcript ? '<br><span style="color:var(--muted)">You said: “' + esc(cd.transcript) + '”</span>' : '') : job.status === 'completed' ? 'Your vehicle is ready.' : 'No approval needed right now. The workshop will message you if anything changes.'}</div>`}
+  </div>
+  <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">Demo prototype · no real payment or customer data</p>`;
+  $('#play') && ($('#play').onclick = play);
+  $('#yes') && ($('#yes').onclick = () => decide('approve'));
+  $('#no') && ($('#no').onclick = () => decide('reject'));
+  $('#mic') && ($('#mic').onclick = voice);
+}
+async function play() {
+  const b = $('#play'); b.textContent = '…';
+  try { const { audio } = await api('/api/speak', { text: job.customer_message.script }); if (audio) { const a = new Audio(pcmToWavUrl(audio.b64, audio.mime)); a.onended = () => (b.textContent = '▶'); await a.play(); b.textContent = '❚❚'; return; } } catch {}
+  speakLocal(job.customer_message.script, job.customer.lang + '-IN'); b.textContent = '▶';
+}
+async function decide(decision) {
+  try { job = (await api(`/api/jobs/${job.id}/customer`, { decision, revision: job.revision })).job; sig = ''; render(); } catch (e) { alert(e.message); load(); }
+}
+async function voice() {
+  if (busy) return;
+  const m = $('#mic'), h = $('#hint');
+  if (!recording) { try { await rec.start(); recording = true; m.classList.add('rec'); h.textContent = 'Listening… tap to send'; } catch { h.textContent = 'Mic blocked, use the buttons'; } return; }
+  recording = false; m.classList.remove('rec'); busy = true; m.classList.add('busy'); h.textContent = 'Understanding your reply…';
+  try {
+    const audio = await rec.stop();
+    const r = await api(`/api/jobs/${job.id}/reply`, { audio, revision: job.revision });
+    job = r.job;
+    if (r.result.decision === 'unclear') { h.textContent = 'Sorry, not clear: “' + (r.result.transcript || '') + '”. Please tap yes or no.'; }
+    else { busy = false; sig = ''; render(); return; }
+  } catch (e) { h.textContent = e.message; }
+  busy = false; m.classList.remove('busy');
+}
+load();
+setInterval(() => { if (!recording && !busy) load(); }, 3000);
+</script>
+</body>
+</html>
