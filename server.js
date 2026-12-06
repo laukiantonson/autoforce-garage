@@ -57,6 +57,7 @@ async function firestoreStore() {
 const store = process.env.FIRESTORE === '1' ? await firestoreStore() : memoryStore();
 
 async function serveStatic(pathname) {
+  if (pathname === '/about' || pathname === '/about.html') return new Response(null, { status: 301, headers: { location: '/' } });
   let p = pathname === '/' ? '/index.html' : pathname;
   if (p.startsWith('/c/')) p = '/customer.html';
   if (!extname(p)) p += '.html';

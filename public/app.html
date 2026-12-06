@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#FAFAF7" />
+<title>AutoForce Garage · speak the job, the card writes itself</title>
+<meta name="description" content="Hands-free voice agent for Indian vehicle workshops, built on Gemini. The mechanic speaks in Hinglish; the job card, stock check, estimate, customer approval in her language and the manager queue happen on the record." />
+<meta property="og:title" content="AutoForce Garage · speak the job, the card writes itself" />
+<meta property="og:description" content="Voice-first job cards for Indian workshops, built on Gemini." />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="logo"><div class="mark">A</div>AutoForce Garage</div>
+  <div class="navmenu">
+    <button class="navbtn" aria-haspopup="true" aria-expanded="false"><span class="dot"></span>Home<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="navpanel" role="menu">
+      <a href="/" role="menuitem"><span class="ic">⌂</span><span><b>Home · the full tour</b><span class="d">Scroll through what it is, why and how it works</span></span></a>
+      <div class="sec">
+        <a href="/#what">What it is</a><a href="/#why">Why it matters</a>
+        <a href="/#use">How to use it</a><a href="/#how">How it works</a>
+        <a href="/#does">What it does</a><a href="/#guard">Guardrails</a>
+      </div>
+      <hr />
+      <div class="grp">Try it</div>
+      <a href="/app" data-view="bay" role="menuitem"><span class="ic">🎙</span><span><b>Service bay</b><span class="d">The mechanic speaks, the job card fills</span></span></a>
+      <a href="/app?view=customer" data-view="customer" role="menuitem"><span class="ic">📱</span><span><b>Customer view</b><span class="d">Her phone, her language, her recorded yes</span></span></a>
+      <a href="/app?view=manager" data-view="manager" role="menuitem"><span class="ic">📋</span><span><b>Manager view</b><span class="d">Approvals, stock across branches, action log</span></span></a>
+      <hr />
+      <div class="grp">More</div>
+      <a href="/demo.mp4" target="_blank" rel="noopener" role="menuitem"><span class="ic">▶</span><span><b>Demo video</b><span class="d">The whole flow in about two minutes</span></span></a>
+      <a href="https://github.com/laukiantonson/autoforce-garage" target="_blank" rel="noopener" role="menuitem"><span class="ic">⌘</span><span><b>Source code</b><span class="d">Open source on GitHub, zero dependencies</span></span></a>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-view="bay" class="on">Service bay</button>
+    <button data-view="customer">Customer</button>
+    <button data-view="manager">Manager</button>
+    <button data-view="about">How it works</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <!-- SERVICE BAY -->
+  <section id="v-bay">
+    <div class="hero">
+      <h1>Speak the job. <em>The card writes itself.</em></h1>
+      <p>A mechanic under the vehicle, hands in grease, just talks in Hinglish. Gemini hears it, the job card, stock check and estimate build themselves, and anything above the customer's limit goes to her in her own language for a recorded yes.</p>
+      <div class="chips"><span class="chip"><b>Gemini</b> audio + vision</span><span class="chip"><b>Hinglish</b> · Marathi · 6 more</span><span class="chip"><b>Fixed-code</b> pricing &amp; approvals</span><span class="chip"><b>2 humans</b> in the loop</span><span class="chip"><b>Every step</b> on the record</span></div>
+      <a class="tourlink" href="/">New here? Take the one minute tour →</a>
+    </div>
+    <div class="jobstrip" id="jobstrip"></div>
+    <div class="grid">
+      <div>
+        <div class="card">
+          <span class="label">Mechanic</span>
+          <h2>Tap to talk</h2>
+          <p class="sub">Tap once to start, again to send. Interrupt and correct any time: “nahi, front nahi, rear”.</p>
+          <button class="mic" id="mic" aria-label="Talk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <canvas class="wave" id="wave"></canvas>
+          <div class="mic-hint" id="micHint">Tap the mic and speak the job</div>
+          <div class="row" style="margin-top:10px">
+            <input class="input" id="say" placeholder="…or type what the mechanic says" autocomplete="off" />
+            <button class="btn dark" id="sendText">Send</button>
+            <label class="btn" title="Photo of odometer, plate or worn part"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="4"/></svg><input type="file" id="photo" accept="image/*" capture="environment" hidden /></label>
+          </div>
+          <div class="examples" id="examples">
+            <button>MH12 AB 4521 Activa, front brake ghis gaya, chain loose, oil change, self start weak hai</button>
+            <button>nahi nahi, front nahi, rear brake shoe</button>
+            <button>customer ne bola 10 percent discount chahiye</button>
+            <button>oil change hata do</button>
+          </div>
+          <div id="feed"></div>
+        </div>
+      </div>
+      <div id="jobcardWrap"></div>
+    </div>
+  </section>
+
+  <!-- CUSTOMER -->
+  <section id="v-customer" class="hidden">
+    <div class="hero"><h1>Her phone, <em>her language.</em></h1><p>When the estimate goes above what the customer approved, she gets a voice note in her language. She answers by voice or a tap, and the yes is bound to that exact estimate. Change the estimate and the old yes no longer counts.</p></div>
+    <div class="two" style="padding-bottom:60px">
+      <div class="card" style="display:grid;place-items:center;background:#f3f1ea">
+        <div style="width:360px;max-width:100%;height:720px;border-radius:44px;border:10px solid var(--ink);overflow:hidden;background:#fff;box-shadow:var(--shadow)">
+          <iframe id="phone" title="Customer view" style="width:100%;height:100%;border:0"></iframe>
+        </div>
+      </div>
+      <div class="card">
+        <span class="label">Customer link</span>
+        <h2 id="custTitle">Pick a job</h2>
+        <p class="sub">This is the page the customer opens from her message. Open it on any phone to try it for real.</p>
+        <div class="row"><input class="input" id="custLink" readonly /><button class="btn" id="copyLink">Copy</button><a class="btn dark" id="openLink" target="_blank">Open</a></div>
+        <div id="custInfo" style="margin-top:16px;color:var(--ink-2);font-size:14.5px;line-height:1.6"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANAGER -->
+  <section id="v-manager" class="hidden">
+    <div class="hero"><h1>The whole floor, <em>live.</em></h1><p>Warranty claims and discounts wait here for the service manager. Ask the floor anything in plain Hinglish. Every action by the mechanic, the agent, the customer and the manager is logged.</p></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="two" style="padding-bottom:60px">
+      <div style="display:grid;gap:22px;align-content:start">
+        <div class="card">
+          <span class="label">Ask the floor</span>
+          <h2>Manager assistant</h2>
+          <div class="row" style="margin-top:8px"><input class="input" id="ask" placeholder="aaj kaunsi gaadiyan approval pe atki hain?" /><button class="btn blue" id="askBtn">Ask</button></div>
+          <div class="examples" id="askEx"><button>aaj kaunsi gaadiyan approval pe atki hain?</button><button>kis gaadi ka part dusri branch se aa raha hai?</button><button>aaj ka total billing kitna hua?</button></div>
+          <div id="answer"></div>
+        </div>
+        <div class="card"><span class="label">Needs you</span><h2>Approval queue</h2><div class="queue" id="queue"></div></div>
+        <div class="card"><span class="label">Stock</span><h2>Parts across branches</h2><div id="stock"></div></div>
+      </div>
+      <div class="card" style="align-self:start"><span class="label">On the record</span><h2>Action log</h2><ul class="log" id="log"></ul>
+        <div class="actions"><button class="btn bad" id="reset">Reset demo floor</button></div></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="v-about" class="hidden">
+    <div class="hero"><h1>Built for the <em>repair floor.</em></h1><p>In Indian workshops the job card is still written by hand or typed later, because mechanics work with oily hands, in noise, and think in Hindi, Marathi or Tamil, not English forms. Extra work needs the customer's yes, which today means missed calls and verbal okays with no record.</p></div>
+    <div class="how">
+      <div><b>1 · Speak</b>The mechanic talks in Hinglish. Gemini turns audio into a structured job card against the workshop's catalogue.</div>
+      <div><b>2 · Check</b>Plain code checks stock across branches, reserves missing parts and prices every line in paise. The model never sets a price.</div>
+      <div><b>3 · Approve</b>Above the customer's limit, Gemini writes and voices a note in her language. Her spoken yes is bound to that estimate revision.</div>
+      <div><b>4 · Escalate</b>Warranty and discounts go to the manager, who can ask the floor anything. Completion is blocked until every approval is current.</div>
+    </div>
+    <div class="two" style="padding:18px 0 60px">
+      <div class="card"><span class="label">Gemini in this build</span><h2>What the model does</h2>
+        <ul style="line-height:1.8;color:var(--ink-2);padding-left:18px;margin:6px 0 0">
+          <li>Audio understanding of noisy Hinglish speech, including spoken digits</li>
+          <li>Structured job-card extraction with a strict JSON schema</li>
+          <li>Corrections mid-flow against the current card</li>
+          <li>Vision: odometer, number plate and worn-part photos</li>
+          <li>Customer note in Marathi, Hindi, Tamil and more, voiced with Gemini TTS</li>
+          <li>Consent classification of her spoken reply</li>
+          <li>Manager Q&amp;A grounded only in live floor data</li>
+        </ul></div>
+      <div class="card"><span class="label">Guardrails</span><h2>What the model never does</h2>
+        <ul style="line-height:1.8;color:var(--ink-2);padding-left:18px;margin:6px 0 0">
+          <li>Prices, discounts and limits are fixed code in integer paise</li>
+          <li>Unknown part codes are dropped, quantities are bounded</li>
+          <li>Any estimate change creates a new revision and voids old approvals</li>
+          <li>A manager can never approve on the customer's behalf</li>
+          <li>A job cannot be completed with an approval pending</li>
+          <li>Every action is written to the log with who did it</li>
+        </ul></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">AutoForce Garage · prototype for Build with Google Gemini · demo data only, no real customers or payments.</div></footer>
+<script type="module" src="/main.js"></script>
+<script src="/nav.js" defer></script>
+</body>
+</html>
